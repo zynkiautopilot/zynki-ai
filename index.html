@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" id="main-html">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zynki AI | Future of Strategy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --slate-charcoal: #0a0c0d; 
+            --brand-charcoal: #37474f;
+            --sage-green: #78908a;
+            --sage-glow: rgba(120, 144, 138, 0.4);
+            --blush-cream: #fdf6f4;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--slate-charcoal);
+            color: var(--blush-cream);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: direction 0.3s ease;
+        }
+
+        /* Particle Canvas Styling */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-color: var(--slate-charcoal);
+        }
+
+        /* Mouse Glow Follower */
+        #cursor-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--sage-glow) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            z-index: 0;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease-out;
+            opacity: 0.3;
+        }
+
+        /* Scanline Effect */
+        .scanlines::before {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.02), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.02));
+            z-index: 100;
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+            opacity: 0.05;
+        }
+
+        .btn-futuristic {
+            position: relative;
+            background: transparent;
+            color: var(--sage-green);
+            border: 1px solid var(--sage-green);
+            padding: 10px 25px;
+            border-radius: 5px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            overflow: hidden;
+            transition: 0.3s;
+            cursor: pointer;
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .btn-futuristic:hover {
+            background: var(--sage-green);
+            color: var(--slate-charcoal);
+            box-shadow: 0 0 30px var(--sage-glow);
+        }
+
+        .btn-ai {
+            background: linear-gradient(135deg, var(--sage-green) 0%, #a2b9b4 100%);
+            color: var(--slate-charcoal);
+            border: none;
+        }
+
+        .text-gradient {
+            background: linear-gradient(to bottom right, #fff 30%, var(--sage-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .glass-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 15px 25px;
+            border-radius: 5px;
+            color: white;
+            outline: none;
+            transition: 0.3s;
+            width: 100%;
+        }
+
+        .glass-input:focus {
+            border-color: var(--sage-green);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .coming-soon-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            background: rgba(120, 144, 138, 0.1);
+            border: 1px solid rgba(120, 144, 138, 0.2);
+            border-radius: 100px;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--sage-green);
+            margin-bottom: 30px;
+        }
+
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            background: #25D366;
+            border-radius: 50%;
+            animation: pulse-dot 1.5s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+
+        .ai-result-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(120, 144, 138, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            text-align: inherit;
+            animation: fadeIn 0.5s ease-out;
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 60px;
+            height: 24px;
+            text-align: center;
+            margin: 0 auto;
+        }
+
+        .loading-spinner.show {
+            display: flex !important;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+        }
+
+        #button-text.hidden {
+            display: none !important;
+        }
+
+        .info-icon-btn {
+            position: relative;
+            z-index: 40;
+        }
+
+        .loading-spinner .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #a2b9b4;
+            animation: wave-motion 1.2s infinite ease-in-out;
+            box-shadow: 0 0 12px rgba(162, 185, 180, 0.8);
+        }
+
+        .loading-spinner .dot:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .loading-spinner .dot:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .loading-spinner .dot:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        @keyframes wave-motion {
+            0%, 100% {
+                transform: translateY(0) scale(1);
+                opacity: 0.6;
+            }
+            50% {
+                transform: translateY(-12px) scale(1.1);
+                opacity: 1;
+            }
+        }
+
+        .lang-switch {
+            font-size: 12px;
+            letter-spacing: 1px;
+            opacity: 0.6;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .lang-switch:hover {
+            opacity: 1;
+            color: var(--sage-green);
+        }
+    </style>
+</head>
+<body class="antialiased scanlines">
+
+    <canvas id="particle-canvas"></canvas>
+    <div id="cursor-glow"></div>
+
+    <!-- Navigation -->
+    <nav class="container mx-auto px-8 py-10 flex justify-between items-center relative z-50">
+        <div class="text-2xl font-bold tracking-tighter">
+            ZYNKI <span class="text-[#78908a]">AI</span>
+        </div>
+        
+        <div class="flex items-center gap-6">
+            <div class="lang-switch uppercase font-bold" onclick="toggleLanguage()" id="lang-btn">English</div>
+            <a href="https://wa.me/972546464349" target="_blank" class="btn-futuristic text-xs" id="nav-contact">צרו קשר</a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex items-center justify-center container mx-auto px-6 py-20 relative z-10">
+        <div class="max-w-4xl w-full text-center">
+            <div class="coming-soon-badge mx-auto">
+                <span class="pulse-dot"></span>
+                <span id="badge-text">ליאת אליהו ג׳יבלי</span>
+            </div>
+            
+            <h1 class="text-5xl md:text-8xl font-bold mb-8 leading-tight tracking-tighter" id="main-title">
+                <span class="text-gradient">אסטרטגיה חכמה</span> <br>
+                <span class="font-extralight italic text-white">בהקמה.</span>
+            </h1>
+            
+            <p class="text-lg md:text-xl text-slate-400 mb-12 max-w-2xl mx-auto leading-relaxed font-light tracking-wide" id="main-desc">
+                זינקי בונה את עתיד האוטומציה לעסקים. <br> בינתיים, בואו נראה מה נוכל לעשות עבור העסק שלכם.
+            </p>
+
+            <!-- Gemini Feature -->
+            <div class="max-w-lg mx-auto p-8 glass-card rounded-3xl">
+                    <h2 class="text-sm uppercase tracking-[0.3em] mb-6 text-slate-500" id="ai-header"><svg class="inline w-4 h-4 text-[#78908a]" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg> מציגה אסטרטגיה מיידית <svg class="inline w-4 h-4 text-[#78908a]" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg></h2>
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <label for="business-input" class="text-sm text-slate-400" id="input-label" dir="auto">תחום העסק שלך</label>
+                        <button type="button" onclick="toggleTooltip()" class="info-icon-btn">
+                            <svg class="w-5 h-5 text-slate-400 hover:text-sage-green transition-colors" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    </div>
+                    <div id="tooltip-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+                        <div class="bg-slate-800 rounded-lg p-6 max-w-sm w-full border border-slate-700">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-slate-300 font-semibold" id="tooltip-title">פרטים להצלחה</h3>
+                                <button type="button" onclick="toggleTooltip()" class="text-slate-500 hover:text-slate-300">
+                                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+                            </div>
+                            <p id="tooltip-text" class="text-slate-300 text-sm leading-relaxed">הוסיפו את תחום העסק שלכם + פרטים נוספים על העסק הנוכחי שלכם. ככל שתוסיפו יותר פרטים, כך התוצאות יהיו טובות יותר!</p>
+                        </div>
+                    </div>
+                    <textarea id="business-input" placeholder="כתבו את פרטי העסק כאן…" class="glass-input resize-none h-24 p-3 rounded-lg border border-slate-600 focus:border-sage-green" maxlength="500"></textarea>
+                    <div class="text-right text-xs text-slate-500" id="char-count">0/500</div>
+                    <div id="error-message" class="text-red-400 text-sm hidden"></div>
+                    <button onclick="generateStrategy()" id="ai-button" class="btn-futuristic btn-ai w-full flex items-center justify-center gap-3">
+                        <span id="button-text">תייצרי לי אסטרטגיה</span>
+                        <div id="loader" class="loading-spinner">
+                            <span class="dot"></span>
+                            <span class="dot"></span>
+                            <span class="dot"></span>
+                        </div>
+                    </button>
+                </div>
+                
+                <div id="ai-result" class="ai-result-card">
+                    <div class="text-xs text-[#78908a] mb-2 uppercase tracking-widest font-bold" id="ai-analysis-label">הניתוח הפשוט של Zynki AI:</div>
+                    <div id="result-content" class="text-slate-300 leading-relaxed text-sm"></div>
+                </div>
+            </div>
+
+            <div class="mt-20">
+                <a href="https://wa.me/972546464349" target="_blank" class="btn-futuristic py-4 px-12 text-sm bg-[#78908a] text-black" id="hero-wa">דברו איתי עכשיו בוואטסאפ</a>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="container mx-auto px-6 py-12 text-center relative z-10 border-t border-white/5">
+        <div class="flex justify-center gap-10 mb-8">
+            <a href="https://wa.me/972546464349" target="_blank" class="social-icon" title="WhatsApp">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+            </a>
+        </div>
+        <div class="text-[10px] tracking-[0.5em] text-slate-600 uppercase mb-2">Zynki AI</div>
+        <p class="text-[9px] text-slate-700" id="footer-rights">ALL RIGHTS RESERVED 2026.</p>
+    </footer>
+
+    <script>
+        // API Key is now secured on the backend - not exposed in frontend!
+        const BACKEND_URL = 'https://zynki.ai'; // Backend proxied through Apache
+        let currentLang = 'en';
+
+        const translations = {
+            he: {
+                switch: "English",
+                navContact: "צרו קשר",
+                badge: "ליאת אליהו ג׳יבלי",
+                title: '<span class="text-gradient">אסטרטגיה חכמה</span> <br><span class="font-extralight italic text-white">בהקמה.</span>',
+                desc: 'זינקי בונה את עתיד האוטומציה לעסקים. <br> בינתיים, בואו נראה מה נוכל לעשות עבור העסק שלכם.',
+                aiHeader: "מציגה אסטרטגיה מיידית",
+                aiPlaceholder: "כתבו את פרטי העסק כאן…",
+                aiBtn: "תייצרי לי אסטרטגיה",
+                inputLabel: "תחום העסק שלך",
+                emptyError: "⚠️ אנא הוסיפו את תחום העסק שלכם",
+                aiLoading: "מנתח נתונים...",
+                aiLabel: "הניתח הפשוט של Zynki AI:",
+                tooltipTitle: "פרטים להצלחה",
+                tooltipText: "הוסיפו את תחום העסק שלכם + פרטים נוספים על העסק הנוכחי שלכם. ככל שתוסיפו יותר פרטים, כך התוצאות יהיו טובות יותר!",
+                heroWa: "דברו איתי עכשיו בוואטסאפ",
+                rights: "ALL RIGHTS RESERVED 2026."
+            },
+            en: {
+                switch: "עברית",
+                navContact: "Contact Us",
+                badge: "Liat Eliyahu Gibli",
+                title: '<span class="text-gradient">Smart Strategy</span> <br><span class="font-extralight italic text-white">Initializing.</span>',
+                desc: 'Zynki is building the future of business automation. <br> Meanwhile, let\'s see what we can do for your business.',
+                aiHeader: "Instant Strategy Viewer",
+                aiPlaceholder: "What is your business niche? (e.g. Real Estate, Clinic)",
+                aiBtn: "Generate Strategy",
+                aiLoading: "Analyzing data...",
+                aiLabel: "Zynki AI Simple Analysis:",
+                tooltipTitle: "Details to help",
+                tooltipText: "Provide your business niche + additional details about your current business. The more details you provide, the better the results will be!",
+                heroWa: "Chat with me on WhatsApp",
+                rights: "ALL RIGHTS RESERVED 2026.",
+                inputLabel: "Business Niche",
+                emptyError: "⚠️ Please enter your business niche"
+            }
+        };
+
+        function updateUILanguage() {
+            const html = document.getElementById('main-html');
+            const langBtn = document.getElementById('lang-btn');
+            
+            html.dir = currentLang === 'he' ? 'rtl' : 'ltr';
+            html.lang = currentLang;
+            
+            langBtn.innerText = translations[currentLang].switch;
+            document.getElementById('nav-contact').innerText = translations[currentLang].navContact;
+            document.getElementById('badge-text').innerText = translations[currentLang].badge;
+            document.getElementById('main-title').innerHTML = translations[currentLang].title;
+            document.getElementById('main-desc').innerHTML = translations[currentLang].desc;
+
+            const aiHeader = document.getElementById('ai-header');
+            aiHeader.textContent = '';
+
+            const starSvg = '<svg class="inline w-4 h-4 text-[#78908a]" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>';
+
+            const span1 = document.createElement('span');
+            span1.innerHTML = starSvg;
+
+            const textSpan = document.createElement('span');
+            textSpan.textContent = ' ' + translations[currentLang].aiHeader + ' ';
+
+            const span2 = document.createElement('span');
+            span2.innerHTML = starSvg;
+
+            aiHeader.appendChild(span1);
+            aiHeader.appendChild(textSpan);
+            aiHeader.appendChild(span2);
+            document.getElementById('business-input').placeholder = translations[currentLang].aiPlaceholder;
+            document.getElementById('button-text').innerText = translations[currentLang].aiBtn;
+            document.getElementById('ai-analysis-label').innerText = translations[currentLang].aiLabel;
+            document.getElementById('input-label').innerText = translations[currentLang].inputLabel;
+            document.getElementById('tooltip-title').innerText = translations[currentLang].tooltipTitle;
+            document.getElementById('tooltip-text').innerText = translations[currentLang].tooltipText;
+            document.getElementById('hero-wa').innerText = translations[currentLang].heroWa;
+            document.getElementById('footer-rights').innerText = translations[currentLang].rights;
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'he' ? 'en' : 'he';
+            
+            // Clear error message when changing language
+            document.getElementById('error-message').classList.add('hidden');
+            
+            // Reset input field and output
+            document.getElementById('business-input').value = '';
+            document.getElementById('char-count').innerText = '0/500';
+            document.getElementById('ai-result').style.display = 'none';
+            
+            updateUILanguage();
+        }
+
+        // Particle System Configuration
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        const glow = document.getElementById('cursor-glow');
+        
+        let particles = [];
+        const particleCount = 200;
+        const connectionDistance = 120;
+        const mouseRepulseDistance = 100;
+        const mouse = { x: null, y: null };
+
+        function initCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.5 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 1.5;
+                this.speedY = (Math.random() - 0.5) * 1.5;
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x > canvas.width) this.x = 0; else if (this.x < 0) this.x = canvas.width;
+                if (this.y > canvas.height) this.y = 0; else if (this.y < 0) this.y = canvas.height;
+                const dx = mouse.x - this.x;
+                const dy = mouse.y - this.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                if (distance < mouseRepulseDistance) {
+                    const force = (mouseRepulseDistance - distance) / mouseRepulseDistance;
+                    this.x -= (dx / distance) * force * 5;
+                    this.y -= (dy / distance) * force * 5;
+                }
+            }
+            draw() {
+                ctx.fillStyle = '#78908a';
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill();
+            }
+        }
+
+        function createParticles() {
+            particles = [];
+            for (let i = 0; i < particleCount; i++) particles.push(new Particle());
+        }
+
+        // Spatial hashing for O(n) performance instead of O(n²)
+        function buildSpatialHash() {
+            const cellSize = connectionDistance;
+            const grid = new Map();
+
+            particles.forEach((particle, index) => {
+                const cellX = Math.floor(particle.x / cellSize);
+                const cellY = Math.floor(particle.y / cellSize);
+                const key = `${cellX},${cellY}`;
+
+                if (!grid.has(key)) {
+                    grid.set(key, []);
+                }
+                grid.get(key).push(index);
+            });
+
+            return { grid, cellSize };
+        }
+
+        function getNeighborCells(x, y, cellSize) {
+            const cellX = Math.floor(x / cellSize);
+            const cellY = Math.floor(y / cellSize);
+            const neighbors = [];
+
+            // Check current cell and 8 surrounding cells
+            for (let dx = -1; dx <= 1; dx++) {
+                for (let dy = -1; dy <= 1; dy++) {
+                    neighbors.push(`${cellX + dx},${cellY + dy}`);
+                }
+            }
+
+            return neighbors;
+        }
+
+        function connectParticles() {
+            const { grid, cellSize } = buildSpatialHash();
+            const checked = new Set();
+
+            particles.forEach((particleA, indexA) => {
+                const neighborKeys = getNeighborCells(particleA.x, particleA.y, cellSize);
+
+                neighborKeys.forEach(key => {
+                    const neighbors = grid.get(key);
+                    if (!neighbors) return;
+
+                    neighbors.forEach(indexB => {
+                        if (indexA >= indexB) return; // Avoid duplicate checks
+
+                        const pairKey = `${indexA}-${indexB}`;
+                        if (checked.has(pairKey)) return;
+                        checked.add(pairKey);
+
+                        const particleB = particles[indexB];
+                        const dx = particleA.x - particleB.x;
+                        const dy = particleA.y - particleB.y;
+                        const distSq = dx * dx + dy * dy; // Avoid sqrt for performance
+                        const maxDistSq = connectionDistance * connectionDistance;
+
+                        if (distSq < maxDistSq) {
+                            const distance = Math.sqrt(distSq);
+                            const opacity = 1 - (distance / connectionDistance);
+                            ctx.strokeStyle = `rgba(120, 144, 138, ${opacity * 0.3})`;
+                            ctx.lineWidth = 0.5;
+                            ctx.beginPath();
+                            ctx.moveTo(particleA.x, particleA.y);
+                            ctx.lineTo(particleB.x, particleB.y);
+                            ctx.stroke();
+                        }
+                    });
+                });
+            });
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => { p.update(); p.draw(); });
+            connectParticles();
+            requestAnimationFrame(animate);
+        }
+
+        // Store event handlers for cleanup
+        let mouseMoveHandler = null;
+        let resizeHandler = null;
+
+        // Mouse move handler
+        mouseMoveHandler = (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+            glow.style.left = e.clientX + 'px';
+            glow.style.top = e.clientY + 'px';
+        };
+
+        // Resize handler with debouncing to prevent memory issues
+        let resizeTimeout = null;
+        resizeHandler = () => {
+            if (resizeTimeout) {
+                clearTimeout(resizeTimeout);
+            }
+            resizeTimeout = setTimeout(() => {
+                // Clear old particles array before creating new one
+                particles = [];
+                initCanvas();
+                createParticles();
+            }, 250); // 250ms debounce
+        };
+
+        // Add event listeners
+        window.addEventListener('mousemove', mouseMoveHandler);
+        window.addEventListener('resize', resizeHandler);
+
+        // Cleanup function to remove event listeners
+        window.addEventListener('beforeunload', () => {
+            if (mouseMoveHandler) {
+                window.removeEventListener('mousemove', mouseMoveHandler);
+            }
+            if (resizeHandler) {
+                window.removeEventListener('resize', resizeHandler);
+            }
+            particles = [];
+        });
+
+        // Prevent concurrent requests
+        let isGenerating = false;
+
+        // Gemini Functionality - Now calls secure backend
+        async function generateStrategy() {
+            // Prevent multiple simultaneous requests (race condition fix)
+            if (isGenerating) {
+                return;
+            }
+
+            const input = document.getElementById('business-input').value.trim();
+            const buttonText = document.getElementById('button-text');
+            const loader = document.getElementById('loader');
+            const resultDiv = document.getElementById('ai-result');
+            const resultContent = document.getElementById('result-content');
+            const errorMessage = document.getElementById('error-message');
+
+            // Error handling for empty field
+            if (!input) {
+                errorMessage.innerText = translations[currentLang].emptyError;
+                errorMessage.classList.remove('hidden');
+                return;
+            }
+
+            // Check minimum length
+            if (input.length < 10) {
+                errorMessage.innerText = currentLang === 'he'
+                    ? 'אנא הזינו לפחות 10 תווים'
+                    : 'Please enter at least 10 characters';
+                errorMessage.classList.remove('hidden');
+                return;
+            }
+
+            // Clear error message
+            errorMessage.classList.add('hidden');
+
+            // Set generating flag
+            isGenerating = true;
+            buttonText.classList.add('hidden');
+            loader.classList.add('show');
+            resultDiv.style.display = "none";
+
+            try {
+                // Call backend API instead of direct Gemini API
+                const response = await fetch(`${BACKEND_URL}/api/generate-strategy`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        businessType: input,
+                        language: currentLang
+                    })
+                });
+
+                // Check HTTP status code before parsing JSON
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+
+                    // Handle specific error cases
+                    if (response.status === 429) {
+                        throw new Error(currentLang === 'he'
+                            ? 'יותר מדי בקשות. אנא המתינו רגע ונסו שוב.'
+                            : 'Too many requests. Please wait a moment and try again.');
+                    } else if (response.status === 400) {
+                        throw new Error(currentLang === 'he'
+                            ? 'קלט לא תקין. אנא בדקו את הנתונים שלכם.'
+                            : 'Invalid input. Please check your data.');
+                    } else if (response.status === 504) {
+                        throw new Error(currentLang === 'he'
+                            ? 'הבקשה התארכה מדי. אנא נסו שוב.'
+                            : 'Request timed out. Please try again.');
+                    } else if (response.status >= 500) {
+                        throw new Error(currentLang === 'he'
+                            ? 'שגיאת שרת. אנא נסו שוב מאוחר יותר.'
+                            : 'Server error. Please try again later.');
+                    } else {
+                        throw new Error(errorData.error || (currentLang === 'he' ? "משהו השתבש" : "Something went wrong"));
+                    }
+                }
+
+                const data = await response.json();
+
+                // Validate response structure
+                if (!data || typeof data.strategy !== 'string' || !data.strategy.trim()) {
+                    throw new Error(currentLang === 'he'
+                        ? 'תגובה לא חוקית מהשרת'
+                        : 'Invalid response from server');
+                }
+
+                const text = data.strategy;
+                resultContent.innerText = text;
+                resultDiv.style.display = "block";
+            } catch (error) {
+                // Display user-friendly error message
+                const errorMsg = error.message || (currentLang === 'he'
+                    ? "חלה שגיאה במערכת. אנא נסו שוב."
+                    : "System error occurred. Please try again.");
+
+                resultContent.innerText = errorMsg;
+                resultDiv.style.display = "block";
+                errorMessage.innerText = currentLang === 'he' ? '❌ שגיאה בעת יצירת האסטרטגיה' : '❌ Error generating strategy';
+                errorMessage.classList.remove('hidden');
+            } finally {
+                buttonText.classList.remove('hidden');
+                loader.classList.remove('show');
+            }
+        }
+
+        // Tooltip toggle function
+        function toggleTooltip() {
+            const modal = document.getElementById('tooltip-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        // Close tooltip when clicking outside
+        document.getElementById('tooltip-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                this.classList.add('hidden');
+            }
+        });
+
+        // Character counter for textarea
+        const textarea = document.getElementById('business-input');
+        const charCount = document.getElementById('char-count');
+        
+        textarea.addEventListener('input', function() {
+            charCount.innerText = `${this.value.length}/500`;
+            // Clear error when user starts typing
+            document.getElementById('error-message').classList.add('hidden');
+        });
+
+        // Initialize UI with current language on page load
+        updateUILanguage();
+        
+        initCanvas();
+        createParticles();
+        animate();
+    </script>
+</body>
+</html>
